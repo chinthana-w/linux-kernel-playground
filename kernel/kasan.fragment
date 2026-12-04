@@ -1,0 +1,7 @@
+# Optional. Merge with: make kernel KPLAY_KASAN=1
+# KASAN needs a lot of guest RAM. Boot with: make qemu KPLAY_MEM=2048
+CONFIG_KASAN=y
+CONFIG_KASAN_INLINE=y
+CONFIG_KASAN_VMALLOC=y
+CONFIG_STACKTRACE=y
+CONFIG_SLUB_DEBUG=y

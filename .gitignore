@@ -1,0 +1,32 @@
+# Kernel and rootfs build products
+/build/
+
+# Out-of-tree module build products
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+.*.cmd
+*.order
+*.symvers
+*.d
+*.a
+*.ur-safe
+.tmp_versions/
+Module.symvers
+modules.order
+
+# Userspace acceptance binaries
+exercises/*/test_user
+exercises/*/test_user.static
+
+# Student notes (the templates are tracked)
+exercises/**/NOTES.md
+
+# Editor / OS
+*~
+*.swp
+.cache/
+.vscode/
