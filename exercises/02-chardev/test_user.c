@@ -25,6 +25,19 @@ static void expect(int cond, const char *what)
 	printf("ok: %s\n", what);
 }
 
+/*
+ * A constant (void *)1 is a deliberate EFAULT at runtime. GCC 15's fortify
+ * checks treat it as a compile-time write into a zero-sized object. Hide the
+ * address so the check stays a runtime test.
+ */
+static void *fault_addr(void)
+{
+	uintptr_t addr = 1;
+
+	__asm__ volatile("" : "+r"(addr));
+	return (void *)addr;
+}
+
 int main(void)
 {
 	char buf[16];
@@ -89,7 +102,7 @@ int main(void)
 	if (fd < 0)
 		fail("reopen for fault");
 	errno = 0;
-	n = read(fd, (void *)(uintptr_t)1, 1);
+	n = read(fd, fault_addr(), 1);
 	expect(n < 0 && errno == EFAULT, "bad read pointer returns EFAULT");
 
 	close(fd);
