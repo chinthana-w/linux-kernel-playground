@@ -1,0 +1,9 @@
+{
+  "name": "Linux kernel playground",
+  "build": {
+    "dockerfile": "../docker/Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspace",
+  "remoteUser": "root"
+}

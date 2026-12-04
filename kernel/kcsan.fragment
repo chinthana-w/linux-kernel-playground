@@ -1,0 +1,5 @@
+# Optional. Merge with: make kernel KPLAY_KCSAN=1
+# KCSAN reports the deliberate data race in exercises/05-locking.
+CONFIG_KCSAN=y
+CONFIG_KCSAN_VERBOSE=y
+CONFIG_KCSAN_REPORT_ONCE_IN_MS=0

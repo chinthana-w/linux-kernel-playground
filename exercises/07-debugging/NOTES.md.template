@@ -1,0 +1,37 @@
+# Exercise 07 notes
+
+Copy this file to NOTES.md (gitignored) and fill it in. The automated test does not read it.
+
+## Dynamic debug
+
+- Command you used to enable the callsite:
+- The dmesg line:
+
+## ftrace
+
+- Was `set_ftrace_filter` present?
+- First meaningful lines of `trace` after one ping:
+
+## Oops (docs/samples/oops-lab.txt)
+
+1. Fault class and address:
+2. RIP function and offset:
+3. Register that names the bad address, and why:
+4. Three callers above the faulting function:
+5. Taint letters:
+
+## KASAN (optional)
+
+- Did you boot `KPLAY_KASAN=1`?
+- Report: object size, offset, function.
+- The change you made after saving the report:
+
+## Lockdep (optional)
+
+- Did you boot `KPLAY_LOCKDEP=1` and load `abba_example`?
+- The two locks and the two orders lockdep printed:
+
+## gdb (optional)
+
+- `vmlinux` path:
+- Breakpoint and what you saw when it hit:

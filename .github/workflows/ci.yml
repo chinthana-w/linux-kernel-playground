@@ -1,0 +1,60 @@
+# The skeleton job is the gate and should stay green.
+# checkpatch and acceptance are informational: acceptance fails until the
+# TODO(you) sections in the exercises are implemented. That is expected.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  skeleton:
+    name: skeleton (required)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain and kernel headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential flex bison bc libssl-dev libelf-dev \
+            ca-certificates
+          if ! sudo apt-get install -y "linux-headers-$(uname -r)"; then
+            echo "No exact headers for $(uname -r); using linux-headers-generic"
+            sudo apt-get install -y linux-headers-generic
+          fi
+      - name: Compile exercise skeletons and userspace tests
+        run: make check-skeleton
+
+  checkpatch:
+    name: checkpatch (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install perl and curl
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends perl curl ca-certificates
+      - name: Run checkpatch.pl
+        run: ./scripts/run-checkpatch.sh
+
+  acceptance:
+    name: acceptance tests (expected red until TODOs are done)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain and kernel headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential flex bison bc libssl-dev libelf-dev \
+            ca-certificates kmod
+          if ! sudo apt-get install -y "linux-headers-$(uname -r)"; then
+            sudo apt-get install -y linux-headers-generic
+          fi
+      - name: Build skeletons
+        run: make check-skeleton
+      - name: Load modules and run acceptance tests
+        run: sudo ./scripts/test-host.sh

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Init for the playground initramfs. The kernel runs this as pid 1.
+# The repo is mounted at /mnt/host over virtio-9p (tag hostshare).
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || mount -t tmpfs tmpfs /dev
+mkdir -p /dev/pts /mnt/host /tmp /sys/kernel/debug
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null || true
+
+if ! mount -t 9p -o trans=virtio,version=9p2000.L,msize=104857600 hostshare /mnt/host; then
+	echo "kplay: 9p mount failed. CONFIG_9P_FS and CONFIG_NET_9P_VIRTIO must be built-in." >/dev/console
+fi
+
+test_name=""
+# Word-splitting the kernel command line is the point.
+# shellcheck disable=SC2013
+for arg in $(cat /proc/cmdline); do
+	case "$arg" in
+	kplay_test=*)
+		test_name=${arg#kplay_test=}
+		;;
+	esac
+done
+
+if [ -n "$test_name" ]; then
+	mkdir -p /mnt/host/build
+	echo "kplay: running exercises/$test_name/test.sh" >/dev/console
+	sh "/mnt/host/exercises/$test_name/test.sh" >/mnt/host/build/vm-test.log 2>&1
+	echo $? >/mnt/host/build/vm-test.status
+	sync
+	# scripts/run-qemu.sh passes -no-reboot in test mode, so this exits QEMU.
+	reboot -f
+	poweroff -f
+fi
+
+echo "kplay: this repo is mounted at /mnt/host" >/dev/console
+echo "kplay: insmod /mnt/host/exercises/<lab>/<module>.ko" >/dev/console
+echo "kplay: leave the VM with poweroff -f, or Ctrl-a then x" >/dev/console
+exec /bin/busybox setsid /bin/sh -c 'exec /bin/sh </dev/console >/dev/console 2>&1'
